@@ -64,7 +64,7 @@ window.addEventListener('load', () => {
 });
 
 // ============================================
-// NAVIGATION
+// NAVIGATION - ALWAYS VISIBLE
 // ============================================
 const navbar = document.querySelector('.navbar');
 const navLinks = document.querySelectorAll('.nav-link');
@@ -207,123 +207,42 @@ setTimeout(() => {
 }, 4500);
 
 // ============================================
-// DOWNLOAD RESUME
+// DOWNLOAD RESUME - PDF VERSION
 // ============================================
 const downloadResumeBtn = document.getElementById('downloadResume');
 
 downloadResumeBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    
-    // Create resume content
-    const resumeContent = `
-ABI P
-Computer Science and Engineering Student
-========================================
-
-CONTACT INFORMATION
-Email: abisriip@gmail.com
-Phone: +91 8523977814
-Location: Kanyakumari, Tamil Nadu, India
-LinkedIn: linkedin.com/in/abi-p
-GitHub: github.com/abi-p
-
-EDUCATION
-========================================
-BE in Computer Science and Engineering
-Rohini College of Engineering and Technology
-CGPA: 9.007 | 2022 - 2026
-
-HSC - KDVP School, Kanyakumari
-Percentage: 89.5% | 2021 - 2022
-
-TECHNICAL SKILLS
-========================================
-Languages: Java, C, Python
-Frontend: HTML, CSS, JavaScript, React.js
-Backend: Node.js, Express.js, PHP
-Database: MySQL, MongoDB
-AI/ML: OpenCV, NLP, Computer Vision, NumPy, CNN
-Tools: Git, GitHub, VS Code, Postman, MongoDB Compass
-
-EXPERIENCE
-========================================
-Full Stack Web Developer
-Elysian Intelligence Business Solution Pvt. Ltd
-June 2025 - July 2025
-- Contributed to design and development of course pages
-- Implemented responsive layouts and interactive UI components
-
-Full Stack Web Developer
-AK InfoPark
-Dec 2024 - Jan 2025
-- Developed responsive web applications using React.js
-- Optimized UI performance by 30%
-
-PROJECTS
-========================================
-Smart Recipe Generator
-Technologies: React.js, Node.js, Express.js, MongoDB
-- Built recipe recommendation system with voice search
-- Increased user engagement by 40%
-- Implemented secure authentication
-
-Blood Donation Management System
-Technologies: HTML, CSS, JavaScript, PHP, MySQL
-- Designed Donor Dashboard with search/filter functionality
-- Implemented role-based authentication
-
-CERTIFICATIONS
-========================================
-- Masterclass in Full-Stack Web Development
-- Diploma in Computer Application
-- Masterclass in Artificial Intelligence & Machine Learning
-- Technology Training in JAVA
-    `;
-    
-    // Create and download file
-    const blob = new Blob([resumeContent], { type: 'text/plain' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Abi_P_Resume.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-    
-    // Show success message
-    showNotification('Resume downloaded successfully!', 'success');
+    // The download will happen automatically via the HTML download attribute
+    // We'll just show a notification
+    showNotification('Resume download started!', 'success');
 });
 
 // ============================================
-// SCROLL ANIMATIONS (Intersection Observer) - SIMPLIFIED
+// PROJECT SOURCE CODE LINKS
 // ============================================
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -100px 0px'
-};
+// GitHub links are now directly in the HTML
+// All project source buttons point to your GitHub
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
+// ============================================
+// ALL IMAGES ALWAYS VISIBLE - NO LAZY LOADING
+// ============================================
+window.addEventListener('DOMContentLoaded', function() {
+    // Make absolutely sure all images are visible
+    const allImages = document.querySelectorAll('img');
+    allImages.forEach(img => {
+        img.style.opacity = '1';
+        img.style.visibility = 'visible';
+        img.style.display = 'block';
+        img.removeAttribute('loading');
     });
-}, observerOptions);
-
-// Only observe non-image elements for animation
-document.querySelectorAll('.timeline-item, .skill-category').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'all 0.6s ease';
-    observer.observe(el);
-});
-
-// Make sure all images are always visible
-document.querySelectorAll('img').forEach(img => {
-    img.style.opacity = '1';
-    img.style.visibility = 'visible';
+    
+    // Make all content immediately visible
+    const allContent = document.querySelectorAll('.project-card, .certificate-card, .about-content, .contact-content, .timeline-item, .skill-category, .skill-item, .stat-item');
+    allContent.forEach(element => {
+        element.style.opacity = '1';
+        element.style.visibility = 'visible';
+        element.style.transform = 'none';
+    });
 });
 
 // ============================================
@@ -334,15 +253,15 @@ const modalImg = document.getElementById('modalImage');
 const modalCaption = document.getElementById('modalCaption');
 const closeModal = document.querySelector('.close-modal');
 
-// Open certificate in modal
+// Open certificate modal
 window.openCertificate = function(btn) {
-    const card = btn.closest('.certificate-card');
-    const img = card.querySelector('.certificate-image img');
-    const title = card.querySelector('.certificate-info h3').textContent;
+    const certificateCard = btn.closest('.certificate-card');
+    const certificateImg = certificateCard.querySelector('img');
+    const certificateTitle = certificateCard.querySelector('h3').textContent;
     
+    modalImg.src = certificateImg.src;
+    modalCaption.textContent = certificateTitle;
     modal.classList.add('active');
-    modalImg.src = img.src;
-    modalCaption.textContent = title;
     document.body.style.overflow = 'hidden';
 }
 
@@ -426,7 +345,15 @@ document.querySelector('.testimonials-carousel').addEventListener('mouseenter', 
 document.querySelector('.testimonials-carousel').addEventListener('mouseleave', startTestimonialCarousel);
 
 // ============================================
-// CONTACT FORM
+// EMAILJS INITIALIZATION
+// ============================================
+// Initialize EmailJS with your Public Key
+(function() {
+    emailjs.init("SBVv5ndNjUSzKeaC0"); // Replace with your EmailJS Public Key
+})();
+
+// ============================================
+// CONTACT FORM WITH EMAIL FUNCTIONALITY
 // ============================================
 const contactForm = document.getElementById('contactForm');
 const formMessage = document.getElementById('formMessage');
@@ -435,10 +362,16 @@ contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
     
     // Get form values
-    const name = document.getElementById('name').value;
-    const email = document.getElementById('email').value;
-    const subject = document.getElementById('subject').value;
-    const message = document.getElementById('message').value;
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
+    
+    // Validate inputs
+    if (!name || !email || !subject || !message) {
+        showFormMessage('Please fill in all fields.', 'error');
+        return;
+    }
     
     // Validate email
     if (!validateEmail(email)) {
@@ -446,17 +379,54 @@ contactForm.addEventListener('submit', (e) => {
         return;
     }
     
-    // Simulate form submission
+    // Show loading state
+    const submitBtn = contactForm.querySelector('.submit-btn');
+    const originalBtnText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span>Sending...</span> <i class="fas fa-spinner fa-spin"></i>';
+    submitBtn.disabled = true;
     contactForm.classList.add('loading');
     
-    setTimeout(() => {
-        contactForm.classList.remove('loading');
-        showFormMessage('Thank you for your message! I will get back to you soon.', 'success');
-        contactForm.reset();
-        
-        // Log form data (in real scenario, send to server)
-        console.log('Form submitted:', { name, email, subject, message });
-    }, 2000);
+    // Prepare email parameters
+    const templateParams = {
+        from_name: name,
+        from_email: email,
+        subject: subject,
+        message: message,
+        to_name: 'Abi P', // Your name
+        reply_to: email
+    };
+    
+    // Send email using EmailJS
+    emailjs.send('service_yi6m2er', 'template_e95vchb', templateParams)
+        .then(function(response) {
+            console.log('SUCCESS!', response.status, response.text);
+            
+            // Reset form
+            contactForm.classList.remove('loading');
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+            contactForm.reset();
+            
+            // Show success message
+            showFormMessage(' Thank you! Your message has been sent successfully. I will get back to you soon!', 'success');
+            
+            // Show notification
+            showNotification('Message sent successfully!', 'success');
+            
+        }, function(error) {
+            console.error('FAILED...', error);
+            
+            // Reset button
+            contactForm.classList.remove('loading');
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+            
+            // Show error message
+            showFormMessage('❌ Oops! Something went wrong. Please try again or email me directly at abisriip@gmail.com', 'error');
+            
+            // Show notification
+            showNotification('Failed to send message. Please try again.', 'error');
+        });
 });
 
 function validateEmail(email) {
@@ -467,10 +437,12 @@ function validateEmail(email) {
 function showFormMessage(message, type) {
     formMessage.textContent = message;
     formMessage.className = `form-message ${type}`;
+    formMessage.style.display = 'block';
     
+    // Auto-hide after 8 seconds
     setTimeout(() => {
-        formMessage.className = 'form-message';
-    }, 5000);
+        formMessage.style.display = 'none';
+    }, 8000);
 }
 
 // ============================================
@@ -507,49 +479,23 @@ window.addEventListener('scroll', () => {
 });
 
 // ============================================
-// SKILL ITEMS ANIMATION ON SCROLL
+// SKILL ITEMS - ALWAYS VISIBLE
 // ============================================
 const skillItems = document.querySelectorAll('.skill-item');
-
-const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry, index) => {
-        if (entry.isIntersecting) {
-            setTimeout(() => {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'scale(1)';
-            }, index * 50);
-        }
-    });
-}, { threshold: 0.1 });
-
 skillItems.forEach(item => {
-    item.style.opacity = '0';
-    item.style.transform = 'scale(0.8)';
-    item.style.transition = 'all 0.5s ease';
-    skillObserver.observe(item);
+    item.style.opacity = '1';
+    item.style.transform = 'scale(1)';
+    item.style.visibility = 'visible';
 });
 
 // ============================================
-// PROJECT CARDS STAGGER ANIMATION
+// PROJECT CARDS - ALWAYS VISIBLE
 // ============================================
 const projectCards = document.querySelectorAll('.project-card');
-
-const projectObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry, index) => {
-        if (entry.isIntersecting) {
-            setTimeout(() => {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0) scale(1)';
-            }, index * 200);
-        }
-    });
-}, { threshold: 0.1 });
-
 projectCards.forEach(card => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(50px) scale(0.9)';
-    card.style.transition = 'all 0.6s ease';
-    projectObserver.observe(card);
+    card.style.opacity = '1';
+    card.style.transform = 'translateY(0) scale(1)';
+    card.style.visibility = 'visible';
 });
 
 // ============================================
@@ -645,35 +591,25 @@ style.textContent = `
 document.head.appendChild(style);
 
 // ============================================
-// LAZY LOADING IMAGES
+// ACCESSIBILITY ENHANCEMENTS
 // ============================================
-const images = document.querySelectorAll('img');
-
-const imageObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const img = entry.target;
-            img.style.opacity = '0';
-            img.style.transition = 'opacity 0.5s ease';
-            
-            img.onload = () => {
-                img.style.opacity = '1';
-            };
-            
-            imageObserver.unobserve(img);
+// Add keyboard navigation for carousel
+document.addEventListener('keydown', (e) => {
+    if (document.querySelector('.testimonials-carousel:hover')) {
+        if (e.key === 'ArrowLeft') {
+            prevTestimonial();
+        } else if (e.key === 'ArrowRight') {
+            nextTestimonial();
         }
-    });
+    }
 });
 
-images.forEach(img => {
-    imageObserver.observe(img);
+// Focus trap for modal
+modal.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && modal.classList.contains('active')) {
+        e.preventDefault();
+    }
 });
-
-// ============================================
-// PREVENT CONSOLE ERRORS
-// ============================================
-console.log('%c🚀 Portfolio Website Loaded Successfully!', 'color: #6366f1; font-size: 20px; font-weight: bold;');
-console.log('%c💼 Designed & Developed by Abi P', 'color: #8b5cf6; font-size: 14px;');
 
 // ============================================
 // PERFORMANCE OPTIMIZATION
@@ -698,25 +634,6 @@ const optimizedScroll = debounce(() => {
 
 window.addEventListener('scroll', optimizedScroll);
 
-// ============================================
-// ACCESSIBILITY ENHANCEMENTS
-// ============================================
-// Add keyboard navigation for carousel
-document.addEventListener('keydown', (e) => {
-    if (document.querySelector('.testimonials-carousel:hover')) {
-        if (e.key === 'ArrowLeft') {
-            prevTestimonial();
-        } else if (e.key === 'ArrowRight') {
-            nextTestimonial();
-        }
-    }
-});
-
-// Focus trap for modal
-modal.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' && modal.classList.contains('active')) {
-        e.preventDefault();
-    }
-});
-
+console.log('%c🚀 Portfolio Website Loaded Successfully!', 'color: #6366f1; font-size: 20px; font-weight: bold;');
+console.log('%c💼 Designed & Developed by Abi P', 'color: #8b5cf6; font-size: 14px;');
 console.log('%c✨ All Features Loaded!', 'color: #10b981; font-size: 16px; font-weight: bold;');
